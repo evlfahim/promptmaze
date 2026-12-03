@@ -15,14 +15,32 @@ export interface PromptScore {
 }
 
 const ACTION_VERBS = [
-  'move', 'go', 'walk', 'run', 'climb', 'jump', 'attack', 'defend', 'heal',
-  'use', 'grab', 'take', 'open', 'unlock', 'search', 'inspect', 'scan', 'wait',
-  'dodge', 'block', 'strike', 'cast', 'drink', 'eat', 'check', 'examine', 'flee',
+  'move', 'go', 'goes', 'going', 'went', 'gone', 'walk', 'run', 'climb', 'jump',
+  'attack', 'defend', 'heal', 'use', 'grab', 'take', 'took', 'taken', 'taking',
+  'open', 'unlock', 'search', 'inspect', 'scan', 'wait', 'dodge', 'block',
+  'strike', 'cast', 'drink', 'eat', 'check', 'examine', 'flee',
 ];
 
 const SAFETY_WORDS = ['safe', 'careful', 'avoid', 'risk', 'danger', 'hazard', 'guard', 'check', 'verify', 'confirm', 'cautious'];
 
-const STOPWORDS = new Set(['the', 'a', 'an', 'and', 'or', 'to', 'of', 'in', 'on', 'at', 'is', 'it', 'i', 'my', 'me', 'with', 'for', 'as', 'by', 'from', 'that', 'this', 'be', 'are', 'was', 'were', 'do', 'does', 'did', 'not', 'no', 'so', 'if', 'but', 'then', 'than', 'into', 'out', 'up', 'down', 'over', 'under', 'about', 'there', 'here', 'when', 'where', 'what', 'how', 'why', 'who', 'you', 'your', 'we', 'our', 'they', 'their', 'he', 'she', 'his', 'her', 'its', 'them', 'these', 'those', 'all', 'any', 'some', 'each', 'every', 'both', 'few', 'more', 'most', 'other', 'such', 'only', 'own', 'same', 'too', 'very', 'just', 'also', 'can', 'could', 'will', 'would', 'should', 'may', 'might', 'must', 'shall', 'have', 'has', 'had', 'having', 'having', 'am', 'been', 'being', 'get', 'got', 'gets', 'getting', 'make', 'made', 'makes', 'making', 'take', 'took', 'taken', 'taking', 'give', 'gave', 'given', 'giving', 'see', 'saw', 'seen', 'seeing', 'look', 'looked', 'looking', 'find', 'found', 'finding', 'know', 'knew', 'known', 'knowing', 'think', 'thought', 'thinking', 'want', 'wanted', 'wanting', 'need', 'needed', 'needing', 'like', 'liked', 'liking', 'say', 'said', 'saying', 'tell', 'told', 'telling', 'ask', 'asked', 'asking', 'try', 'tried', 'trying', 'let', 'lets', 'letting', 'keep', 'kept', 'keeping', 'put', 'puts', 'putting', 'set', 'sets', 'setting', 'come', 'came', 'coming', 'go', 'goes', 'going', 'went', 'gone', 'get', 'gets', 'getting']);
+// Stopwords exclude action verbs so verbs like 'take'/'go' count as content words.
+const STOPWORDS = new Set([
+  'the', 'a', 'an', 'and', 'or', 'to', 'of', 'in', 'on', 'at', 'is', 'it', 'i', 'my', 'me',
+  'with', 'for', 'as', 'by', 'from', 'that', 'this', 'be', 'are', 'was', 'were', 'do', 'does',
+  'did', 'not', 'no', 'so', 'if', 'but', 'then', 'than', 'into', 'out', 'up', 'down', 'over',
+  'under', 'about', 'there', 'here', 'when', 'where', 'what', 'how', 'why', 'who', 'you', 'your',
+  'we', 'our', 'they', 'their', 'he', 'she', 'his', 'her', 'its', 'them', 'these', 'those',
+  'all', 'any', 'some', 'each', 'every', 'both', 'few', 'more', 'most', 'other', 'such', 'only',
+  'own', 'same', 'too', 'very', 'just', 'also', 'can', 'could', 'will', 'would', 'should',
+  'may', 'might', 'must', 'shall', 'have', 'has', 'had', 'having', 'am', 'been', 'being',
+  'get', 'got', 'gets', 'getting', 'make', 'made', 'makes', 'making', 'give', 'gave', 'given',
+  'giving', 'see', 'saw', 'seen', 'seeing', 'look', 'looked', 'looking', 'find', 'found',
+  'finding', 'know', 'knew', 'known', 'knowing', 'think', 'thought', 'thinking', 'want',
+  'wanted', 'wanting', 'need', 'needed', 'needing', 'like', 'liked', 'liking', 'say', 'said',
+  'saying', 'tell', 'told', 'telling', 'ask', 'asked', 'asking', 'try', 'tried', 'trying',
+  'let', 'lets', 'letting', 'keep', 'kept', 'keeping', 'put', 'puts', 'putting', 'set', 'sets',
+  'setting', 'come', 'came', 'coming',
+]);
 
 function tokenize(text: string): string[] {
   return text.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);

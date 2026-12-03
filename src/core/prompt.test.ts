@@ -52,3 +52,11 @@ describe('scorePrompt', () => {
     expect(s.context).toBe(10);
   });
 });
+
+describe('action verbs', () => {
+  it('take/go count as content words and action', () => {
+  const s = scorePrompt('take the key and go to the treasure room carefully', { room: 'treasure room', inventory: ['key'] });
+  expect(s.action).toBeGreaterThan(0);
+  expect(s.specificity).toBeGreaterThan(0);
+  });
+});
