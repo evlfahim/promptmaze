@@ -1,0 +1,2 @@
+- 2026-12-03 11:02 Step 1 done: Scaffolded Vite + TypeScript (vanilla-ts) into the project root via a temp subfolder, restored the original .gitignore (scaffold had overwritten it), renamed package to promptmaze@0.1.0, added vitest and a test script. npm install, npm test (1 passing smoke test, then removed), and npm run build all pass.
+- 2026-12-03 11:10 Step 2 done: src/core/maze.ts (iterative DFS, seeded mulberry32, neighbors, BFS findPath, isConnected) + 8 Vitest tests; npm test passes.
