@@ -163,9 +163,6 @@ export function runTurn(state: GameState, prompt: string, dir?: Dir): TurnResult
 
   // resolve room effect
   const f = featureAt(next);
-  if (f && !moved) {
-    // acting in place
-  }
   if (f) {
     switch (f.type) {
       case 'key':

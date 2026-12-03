@@ -31,7 +31,10 @@ npm run build    # type-check + production build into dist/
 npm run preview  # preview the production build
 ```
 
-Open the printed local URL in a browser. Use arrow keys / WASD / on-screen buttons / swipe to move, and type a prompt + Enter to take a turn.
+Open the printed local URL in a browser.
+
+> **Dev-lock / port errors:** if `npm run dev` fails with "Found another Vite dev process" or "Port 5173 is already in use", another Vite process is holding the lock or port. Either stop the other process or run `npm run dev:bypass` (`vite --bypass-lock`), or set `--port <n>` (e.g. `npx vite --port 5199`).
+ Use arrow keys / WASD / on-screen buttons / swipe to move, and type a prompt + Enter to take a turn.
 
 ## Test
 

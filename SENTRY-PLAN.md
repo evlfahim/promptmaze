@@ -40,4 +40,4 @@ Keep src/core UI-free (maze, prompt scorer, game loop, save/load); wrap as a plu
 - [x] 11. Validate loaded save shape and fall back cleanly on corrupt saves
 - [x] 12. Place the guaranteed key on the solution path, not just any non-start/end cell
 - [x] 13. Resolve stopword/action-verb overlap for verbs like 'take' and 'go'
-- [ ] 14. Remove dead code and document/bypass the Vite dev-lock port error
+- [x] 14. Remove dead code and document/bypass the Vite dev-lock port error
