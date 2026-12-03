@@ -148,3 +148,42 @@ describe('difficulty modes', () => {
     expect(hard.state.difficulty).toBe('hard');
   });
 });
+
+describe('save validation', () => {
+  it('rejects non-object saves', () => {
+    expect(() => loadGame('42')).toThrow();
+    expect(() => loadGame('null')).toThrow();
+    expect(() => loadGame('[]')).toThrow();
+  });
+  it('rejects saves with missing maze', () => {
+    expect(() => loadGame(JSON.stringify({ pos: { x: 0, y: 0 } }))).toThrow();
+  });
+  it('rejects out-of-bounds pos', () => {
+    const s = startGame(5, 9, 9);
+    const j = JSON.parse(saveGame(s));
+    j.pos = { x: 99, y: 0 };
+    expect(() => loadGame(JSON.stringify(j))).toThrow();
+  });
+  it('rejects invalid status/difficulty', () => {
+    const s = startGame(5, 9, 9);
+    const j = JSON.parse(saveGame(s));
+    j.status = 'weird';
+    expect(() => loadGame(JSON.stringify(j))).toThrow();
+    const j2 = JSON.parse(saveGame(s));
+    j2.difficulty = 'extreme';
+    expect(() => loadGame(JSON.stringify(j2))).toThrow();
+  });
+  it('rejects malformed features', () => {
+    const s = startGame(5, 9, 9);
+    const j = JSON.parse(saveGame(s));
+    j.features = [{ type: 'key', x: 'a', y: 1 }];
+    expect(() => loadGame(JSON.stringify(j))).toThrow();
+  });
+  it('round-trips lastScore and lastOutcome', () => {
+    const s = startGame(5, 9, 9);
+    const r = runTurn(s, 'I move carefully toward the exit checking the corridor', 'e');
+    const loaded = loadGame(saveGame(r.state));
+    expect(loaded.lastScore).toEqual(r.state.lastScore);
+    expect(loaded.lastOutcome).toBe(r.state.lastOutcome);
+  });
+});

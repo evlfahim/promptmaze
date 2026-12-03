@@ -262,27 +262,78 @@ export function saveGame(state: GameState): string {
     difficulty: state.difficulty,
     features: state.features,
     hints: state.hints,
+    lastScore: state.lastScore,
+    lastOutcome: state.lastOutcome,
   });
 }
 
+const ROOM_TYPES: RoomType[] = ['key', 'treasure', 'hazard', 'enemy', 'clue', 'start', 'end', 'empty'];
+const STATUSES: GameStatus[] = ['playing', 'won', 'lost'];
+const DIFFICULTIES: Difficulty[] = ['easy', 'normal', 'hard'];
+
+function isObj(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+function isNum(v: unknown): v is number { return typeof v === 'number' && Number.isFinite(v); }
+function isStr(v: unknown): v is string { return typeof v === 'string'; }
+function isPos(v: unknown): v is { x: number; y: number } {
+  return isObj(v) && isNum(v.x) && isNum(v.y);
+}
+function isFeature(v: unknown): v is RoomFeature {
+  return isObj(v) && isStr(v.type) && ROOM_TYPES.includes(v.type as RoomType) && isNum(v.x) && isNum(v.y) &&
+    (v.taken === undefined || typeof v.taken === 'boolean');
+}
+
+/** Validate a parsed save object. Throws on any shape mismatch. */
+export function validateSave(raw: unknown): asserts raw is {
+  maze: { width: number; height: number; seed: number; start: { x: number; y: number }; end: { x: number; y: number } };
+  pos: { x: number; y: number };
+  hp: number; maxHp: number;
+  inventory: string[]; score: number; history: string[];
+  status: GameStatus; turn: number; seed: number; difficulty: Difficulty;
+  features: RoomFeature[]; hints: string[];
+  lastScore?: PromptScore | null; lastOutcome?: string;
+} {
+  if (!isObj(raw)) throw new Error('save is not an object');
+  if (!isObj(raw.maze)) throw new Error('save.maze missing');
+  if (!isNum(raw.maze.width) || !isNum(raw.maze.height) || raw.maze.width < 2 || raw.maze.height < 2) throw new Error('save.maze size invalid');
+  if (!isNum(raw.maze.seed)) throw new Error('save.maze.seed invalid');
+  if (!isPos(raw.maze.start) || !isPos(raw.maze.end)) throw new Error('save.maze start/end invalid');
+  if (!isPos(raw.pos)) throw new Error('save.pos invalid');
+  if (!isNum(raw.hp) || !isNum(raw.maxHp) || raw.maxHp <= 0) throw new Error('save.hp invalid');
+  if (!Array.isArray(raw.inventory) || !raw.inventory.every(isStr)) throw new Error('save.inventory invalid');
+  if (!isNum(raw.score)) throw new Error('save.score invalid');
+  if (!Array.isArray(raw.history) || !raw.history.every(isStr)) throw new Error('save.history invalid');
+  if (!isStr(raw.status) || !STATUSES.includes(raw.status as GameStatus)) throw new Error('save.status invalid');
+  if (!isNum(raw.turn) || raw.turn < 0) throw new Error('save.turn invalid');
+  if (!isNum(raw.seed)) throw new Error('save.seed invalid');
+  if (!isStr(raw.difficulty) || !DIFFICULTIES.includes(raw.difficulty as Difficulty)) throw new Error('save.difficulty invalid');
+  if (!Array.isArray(raw.features) || !raw.features.every(isFeature)) throw new Error('save.features invalid');
+  if (!Array.isArray(raw.hints) || !raw.hints.every(isStr)) throw new Error('save.hints invalid');
+  if (raw.lastOutcome !== undefined && !isStr(raw.lastOutcome)) throw new Error('save.lastOutcome invalid');
+  // position must be inside the maze
+  if (raw.pos.x < 0 || raw.pos.y < 0 || raw.pos.x >= raw.maze.width || raw.pos.y >= raw.maze.height) throw new Error('save.pos out of bounds');
+}
+
 export function loadGame(json: string): GameState {
-  const raw = JSON.parse(json);
+  const raw: unknown = JSON.parse(json);
+  validateSave(raw);
   const maze = generateMaze(raw.maze.width, raw.maze.height, raw.maze.seed);
   return {
     maze,
-    pos: raw.pos,
+    pos: { ...raw.pos },
     hp: raw.hp,
     maxHp: raw.maxHp,
-    inventory: raw.inventory ?? [],
-    score: raw.score ?? 0,
-    history: raw.history ?? [],
-    status: raw.status ?? 'playing',
-    turn: raw.turn ?? 0,
+    inventory: [...raw.inventory],
+    score: raw.score,
+    history: [...raw.history],
+    status: raw.status,
+    turn: raw.turn,
     seed: raw.seed,
-    difficulty: raw.difficulty ?? 'normal',
-    features: raw.features ?? [],
-    lastScore: null,
-    lastOutcome: 'Loaded game.',
-    hints: raw.hints ?? [],
+    difficulty: raw.difficulty,
+    features: raw.features.map(f => ({ ...f })),
+    lastScore: raw.lastScore ?? null,
+    lastOutcome: raw.lastOutcome ?? 'Loaded game.',
+    hints: [...raw.hints],
   };
 }
