@@ -1,8 +1,27 @@
-import { startGame, runTurn, roomDescription, type GameState, type Dir } from '../core/game';
+import { startGame, runTurn, roomDescription, saveGame, loadGame, type GameState, type Dir } from '../core/game';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
+const SAVE_KEY = 'promptmaze-save-v1';
 
-let state: GameState = startGame(Date.now() % 100000, 9, 9, 'normal');
+function loadInitialState(): GameState {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) return loadGame(raw);
+  } catch { /* corrupted save — start fresh */ }
+  return startGame(Date.now() % 100000, 9, 9, 'normal');
+}
+
+let state: GameState = loadInitialState();
+
+function persist(): void {
+  try { localStorage.setItem(SAVE_KEY, saveGame(state)); } catch { /* storage unavailable */ }
+}
+
+function resetGame(): void {
+  state = startGame(Date.now() % 100000, 9, 9, 'normal');
+  persist();
+  render();
+}
 
 function featureIcon(type: string): string {
   switch (type) {
@@ -74,6 +93,14 @@ function renderScore(): string {
     <ul class="feedback">${s.feedback.map(f => `<li>${escapeHtml(f)}</li>`).join('')}</ul>`;
 }
 
+function flashSaved(): void {
+  const btn = app.querySelector<HTMLButtonElement>('#save-btn');
+  if (!btn) return;
+  const orig = btn.textContent;
+  btn.textContent = '✅ Saved';
+  setTimeout(() => { const b = app.querySelector<HTMLButtonElement>('#save-btn'); if (b) b.textContent = orig; }, 1200);
+}
+
 function render(): void {
   app.innerHTML = `
     <header class="topbar">
@@ -83,6 +110,9 @@ function render(): void {
         <span class="stat">⭐ ${state.score}</span>
         <span class="stat">Turn ${state.turn}</span>
         <span class="stat">${state.difficulty}</span>
+        <button id="save-btn" class="stat-btn" type="button">💾 Save</button>
+        <button id="load-btn" class="stat-btn" type="button">📂 Load</button>
+        <button id="reset-btn" class="stat-btn" type="button">🔄 Reset</button>
       </div>
     </header>
     <main class="layout">
@@ -131,8 +161,23 @@ function render(): void {
     if (!prompt.trim()) return;
     const res = runTurn(state, prompt);
     state = res.state;
+    persist();
     render();
     app.querySelector<HTMLInputElement>('#prompt')?.focus();
+  });
+
+  app.querySelector<HTMLButtonElement>('#save-btn')?.addEventListener('click', () => {
+    persist();
+    flashSaved();
+  });
+  app.querySelector<HTMLButtonElement>('#load-btn')?.addEventListener('click', () => {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) { state = loadGame(raw); render(); }
+    } catch { /* ignore */ }
+  });
+  app.querySelector<HTMLButtonElement>('#reset-btn')?.addEventListener('click', () => {
+    if (confirm('Start a new maze? Current progress will be replaced.')) resetGame();
   });
 
   app.querySelectorAll<HTMLButtonElement>('.dirs button').forEach(btn => {
@@ -142,6 +187,7 @@ function render(): void {
       const prompt = input.value.trim() || 'Move carefully.';
       const res = runTurn(state, prompt, dir);
       state = res.state;
+      persist();
       render();
       app.querySelector<HTMLInputElement>('#prompt')?.focus();
     });

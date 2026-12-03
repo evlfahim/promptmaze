@@ -55,3 +55,6 @@ h2 { font-size: 16px; margin: 0 0 8px; color: var(--text); }
 .log { list-style: none; padding: 0; margin: 0; max-height: 180px; overflow-y: auto; font-size: 13px; }
 .log li { padding: 6px 8px; border-bottom: 1px solid var(--border); color: var(--muted); }
 .log li:last-child { color: var(--text); }
+.stat-btn { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer; }
+.stat-btn:hover { border-color: var(--accent); color: var(--accent); }
+.stat-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
