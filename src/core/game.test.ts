@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { startGame, runTurn, saveGame, loadGame, canMove, roomDescription } from './game';
+import { findPath } from './maze';
 
 describe('startGame', () => {
   it('creates a playing state at the start cell', () => {
@@ -185,5 +186,19 @@ describe('save validation', () => {
     const loaded = loadGame(saveGame(r.state));
     expect(loaded.lastScore).toEqual(r.state.lastScore);
     expect(loaded.lastOutcome).toBe(r.state.lastOutcome);
+  });
+});
+
+describe('guaranteed key placement', () => {
+  it('places the fallback key on the solution path', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const s = startGame(seed, 9, 9, 'normal');
+      const path = findPath(s.maze)!;
+      const pathSet = new Set(path.map(c => `${c.x},${c.y}`));
+      const keys = s.features.filter(f => f.type === 'key');
+      expect(keys.length).toBeGreaterThan(0);
+      // at least one key on the path
+      expect(keys.some(k => pathSet.has(`${k.x},${k.y}`))).toBe(true);
+    }
   });
 });

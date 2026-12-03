@@ -1,4 +1,4 @@
-import { generateMaze, neighbors, type Maze } from './maze';
+import { generateMaze, neighbors, findPath, type Maze } from './maze';
 import { scorePrompt, type PromptScore } from './prompt';
 
 export type Difficulty = 'easy' | 'normal' | 'hard';
@@ -75,11 +75,17 @@ export function startGame(seed = 1, width = 9, height = 9, difficulty: Difficult
       if (t !== 'empty') features.push({ type: t, x, y });
     }
   }
-  // guarantee at least one key
-  if (!features.some(f => f.type === 'key')) {
-    // place a key on the first non-start/end cell along the path
-    const path = maze.cells.find(c => !(c.x === maze.start.x && c.y === maze.start.y) && !(c.x === maze.end.x && c.y === maze.end.y));
-    if (path) features.push({ type: 'key', x: path.x, y: path.y });
+  // guarantee at least one key on the solution path
+  const path = findPath(maze) ?? [];
+  const pathSet = new Set(path.map(c => `${c.x},${c.y}`));
+  const keyOnPath = features.some(f => f.type === 'key' && pathSet.has(`${f.x},${f.y}`));
+  if (!keyOnPath) {
+    const pathCell = path.find(c =>
+      !(c.x === maze.start.x && c.y === maze.start.y) &&
+      !(c.x === maze.end.x && c.y === maze.end.y) &&
+      !features.some(f => f.x === c.x && f.y === c.y)
+    );
+    if (pathCell) features.push({ type: 'key', x: pathCell.x, y: pathCell.y });
   }
   return {
     maze,
