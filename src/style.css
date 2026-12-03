@@ -58,3 +58,7 @@ h2 { font-size: 16px; margin: 0 0 8px; color: var(--text); }
 .stat-btn { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer; }
 .stat-btn:hover { border-color: var(--accent); color: var(--accent); }
 .stat-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.new-game { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.new-game label { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted, #9aa); }
+.new-game input, .new-game select { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 13px; }

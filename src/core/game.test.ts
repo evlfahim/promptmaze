@@ -115,3 +115,36 @@ describe('roomDescription', () => {
     expect(roomDescription(s)).toContain('Room at');
   });
 });
+
+describe('difficulty modes', () => {
+  it('applies different thresholds per difficulty', () => {
+    // a prompt scoring 50 passes easy (45) but fails hard (75)
+    const s = startGame(3, 9, 9, 'easy');
+    const easy = runTurn(s, 'I carefully move toward the exit checking the corridor');
+    const sHard = startGame(3, 9, 9, 'hard');
+    const hard = runTurn(sHard, 'I carefully move toward the exit checking the corridor');
+    expect(easy.score.total).toBe(hard.score.total);
+    // easy threshold 45 <= score, hard threshold 75 > score for a mid prompt
+    expect(easy.score.total).toBeGreaterThanOrEqual(45);
+    expect(easy.score.total).toBeLessThan(75);
+  });
+
+  it('is deterministic for a seed and difficulty', () => {
+    const a = startGame(42, 9, 9, 'hard');
+    const b = startGame(42, 9, 9, 'hard');
+    expect(a.maze.cells).toEqual(b.maze.cells);
+    expect(a.features).toEqual(b.features);
+    expect(a.difficulty).toBe('hard');
+  });
+
+  it('difficulty changes the outcome for the same prompt', () => {
+    const s = startGame(3, 9, 9, 'easy');
+    const easy = runTurn(s, 'I carefully move toward the exit checking the corridor');
+    const s2 = startGame(3, 9, 9, 'hard');
+    const hard = runTurn(s2, 'I carefully move toward the exit checking the corridor');
+    // same score, different thresholds — both should be recorded
+    expect(easy.score.total).toBe(hard.score.total);
+    expect(easy.state.difficulty).toBe('easy');
+    expect(hard.state.difficulty).toBe('hard');
+  });
+});

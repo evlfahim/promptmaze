@@ -1,4 +1,4 @@
-import { startGame, runTurn, roomDescription, saveGame, loadGame, type GameState, type Dir } from '../core/game';
+import { startGame, runTurn, roomDescription, saveGame, loadGame, type GameState, type Dir, type Difficulty } from '../core/game';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const SAVE_KEY = 'promptmaze-save-v1';
@@ -17,8 +17,10 @@ function persist(): void {
   try { localStorage.setItem(SAVE_KEY, saveGame(state)); } catch { /* storage unavailable */ }
 }
 
-function resetGame(): void {
-  state = startGame(Date.now() % 100000, 9, 9, 'normal');
+function resetGame(seed?: number, difficulty?: Difficulty): void {
+  const s = seed ?? (Date.now() % 100000);
+  const d = difficulty ?? state.difficulty ?? 'normal';
+  state = startGame(s, 9, 9, d);
   persist();
   render();
 }
@@ -114,6 +116,17 @@ function render(): void {
         <button id="load-btn" class="stat-btn" type="button">📂 Load</button>
         <button id="reset-btn" class="stat-btn" type="button">🔄 Reset</button>
       </div>
+      <div class="new-game" role="group" aria-label="New game">
+        <label>Seed <input id="seed-input" type="number" min="1" value="${state.seed}" aria-label="Maze seed" /></label>
+        <label>Difficulty
+          <select id="difficulty-select" aria-label="Difficulty">
+            <option value="easy"${state.difficulty === 'easy' ? ' selected' : ''}>easy</option>
+            <option value="normal"${state.difficulty === 'normal' ? ' selected' : ''}>normal</option>
+            <option value="hard"${state.difficulty === 'hard' ? ' selected' : ''}>hard</option>
+          </select>
+        </label>
+        <button id="new-game-btn" class="stat-btn" type="button">🎲 New game</button>
+      </div>
     </header>
     <main class="layout">
       <section class="panel maze-panel" aria-label="Maze">
@@ -178,6 +191,14 @@ function render(): void {
   });
   app.querySelector<HTMLButtonElement>('#reset-btn')?.addEventListener('click', () => {
     if (confirm('Start a new maze? Current progress will be replaced.')) resetGame();
+  });
+  app.querySelector<HTMLButtonElement>('#new-game-btn')?.addEventListener('click', () => {
+    const seedInput = app.querySelector<HTMLInputElement>('#seed-input')!;
+    const diffSelect = app.querySelector<HTMLSelectElement>('#difficulty-select')!;
+    const seed = parseInt(seedInput.value, 10);
+    const difficulty = diffSelect.value as Difficulty;
+    if (!Number.isFinite(seed) || seed < 1) { seedInput.focus(); return; }
+    resetGame(seed, difficulty);
   });
 
   app.querySelectorAll<HTMLButtonElement>('.dirs button').forEach(btn => {

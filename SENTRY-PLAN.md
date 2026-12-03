@@ -33,7 +33,7 @@ Keep src/core UI-free (maze, prompt scorer, game loop, save/load); wrap as a plu
 - [x] 4. Add src/core/game.ts turn loop for rooms, inventory, hazards, keys and win/lose, plus unit tests
 - [x] 5. Build src/ui/main.ts browser shell with maze view, room log, prompt input and score feedback
 - [x] 6. Wire UI to core with localStorage save/load and reset; verify with npm run build
-- [ ] 7. Add difficulty modes and seeded maze option; test deterministic generation
+- [x] 7. Add difficulty modes and seeded maze option; test deterministic generation
 - [ ] 8. Add keyboard/mouse/touch controls and accessibility-friendly log; verify with npm run build
 - [ ] 9. Add a demo script and run npm run dev smoke check
 - [ ] 10. Write README.md with how to run it, how to test it, and how to wrap src/core as a plugin
