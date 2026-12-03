@@ -1,6 +1,22 @@
 # PromptMaze
 
-A browser maze where every turn is a prompt-engineering survival check. Read the room context, inventory and history, then write a prompt whose quality decides whether the sentry dodges, attacks, heals, or gets caught.
+A browser maze where every turn is a prompt-engineering survival check: read the room, inventory and history, then write a prompt whose quality decides whether the sentry dodges, attacks, heals, or gets caught.
+
+![PromptMaze desktop screenshot](docs/screenshots/desktop.png)
+
+![PromptMaze mobile screenshot](docs/screenshots/mobile.png)
+
+## Why PromptMaze?
+
+Generic mazes test navigation. PromptMaze tests **prompt quality** — the words you write are the mechanic.
+
+| Project | Style | Prompt mechanic |
+| --- | --- | --- |
+| [ComprosoftCEO/Maze2.0](https://github.com/ComprosoftCEO/Maze2.0) | Terminal / choice-based, Windows-centric | None |
+| [russabejr/VoiceMaze](https://github.com/russabejr/VoiceMaze) | Voice-only, room-description driven | Fixed commands, no context scoring |
+| [mpmonter/Maze-Game](https://github.com/mpmonter/Maze-Game) | Simple terminal direction prompts | None |
+| [M4nd33pSingh/Maze_Game](https://github.com/M4nd33pSingh/Maze_Game) | Pretty console output | No survival stakes, no prompt-as-mechanic |
+| **PromptMaze** | Browser, seeded, fully local | Prompts scored locally for specificity, context use, action clarity and safety |
 
 ## Features
 
@@ -34,12 +50,13 @@ npm run preview  # preview the production build
 Open the printed local URL in a browser.
 
 > **Dev-lock / port errors:** if `npm run dev` fails with "Found another Vite dev process" or "Port 5173 is already in use", another Vite process is holding the lock or port. Either stop the other process or run `npm run dev:bypass` (`vite --bypass-lock`), or set `--port <n>` (e.g. `npx vite --port 5199`).
- Use arrow keys / WASD / on-screen buttons / swipe to move, and type a prompt + Enter to take a turn.
+
+Use arrow keys / WASD / on-screen buttons / swipe to move, and type a prompt + Enter to take a turn.
 
 ## Test
 
 ```bash
-npm test         # run the Vitest suite (30 tests)
+npm test         # run the Vitest suite (38 tests)
 ```
 
 Tests live next to the core modules (`src/core/*.test.ts`) and cover maze connectivity/solvability, prompt scoring, the game loop (movement, keys, hazards, win/lose, save/load) and deterministic seeded generation.
@@ -67,6 +84,7 @@ Prints a per-turn transcript (score, outcome, HP, inventory) and the final resul
 src/core/    UI-free game logic (maze, prompt scorer, game loop, save/load)
 src/ui/      Browser shell (SVG maze view, room log, prompt input, score feedback)
 scripts/     Demo script
+docs/        Screenshots
 ```
 
 ## Wrapping src/core as a plugin
