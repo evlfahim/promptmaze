@@ -1,0 +1,117 @@
+import { describe, it, expect } from 'vitest';
+import { startGame, runTurn, saveGame, loadGame, canMove, roomDescription } from './game';
+
+describe('startGame', () => {
+  it('creates a playing state at the start cell', () => {
+    const s = startGame(7, 9, 9, 'normal');
+    expect(s.status).toBe('playing');
+    expect(s.pos).toEqual(s.maze.start);
+    expect(s.hp).toBe(100);
+    expect(s.features.some(f => f.type === 'key')).toBe(true);
+  });
+
+  it('is deterministic for a seed', () => {
+    const a = startGame(42, 9, 9);
+    const b = startGame(42, 9, 9);
+    expect(a.features).toEqual(b.features);
+    expect(a.maze.cells).toEqual(b.maze.cells);
+  });
+});
+
+describe('runTurn', () => {
+  it('scores the prompt and records history', () => {
+    const s = startGame(3, 9, 9);
+    const r = runTurn(s, 'I move carefully toward the exit checking the room', 'e');
+    expect(r.score.total).toBeGreaterThan(0);
+    expect(r.state.history.length).toBe(s.history.length + 1);
+    expect(r.state.turn).toBe(1);
+  });
+
+  it('moves when a direction is valid', () => {
+    const s = startGame(3, 9, 9);
+    const dirs = ['n', 'e', 's', 'w'] as const;
+    const valid = dirs.find(d => canMove(s, d));
+    expect(valid).toBeDefined();
+    const r = runTurn(s, 'I move carefully forward', valid);
+    expect(r.moved).toBe(true);
+    expect(r.state.pos).not.toEqual(s.pos);
+  });
+
+  it('does not move into a wall', () => {
+    const s = startGame(3, 9, 9);
+    const invalid = (['n', 'e', 's', 'w'] as const).find(d => !canMove(s, d));
+    if (invalid) {
+      const r = runTurn(s, 'I wait carefully', invalid);
+      expect(r.moved).toBe(false);
+      expect(r.state.pos).toEqual(s.pos);
+    }
+  });
+
+  it('awards key on a strong prompt in a key room', () => {
+    const s = startGame(11, 9, 9);
+    const key = s.features.find(f => f.type === 'key')!;
+    // teleport state to key room
+    const teleported = { ...s, pos: { x: key.x, y: key.y } };
+    const r = runTurn(teleported, 'I carefully search the room and grab the key with my eyes open');
+    expect(r.state.inventory).toContain('key');
+  });
+
+  it('loses HP on a weak prompt in a hazard room', () => {
+    const s = startGame(11, 9, 9);
+    const hazard = s.features.find(f => f.type === 'hazard');
+    if (!hazard) return;
+    const teleported = { ...s, pos: { x: hazard.x, y: hazard.y } };
+    const r = runTurn(teleported, 'go');
+    expect(r.state.hp).toBeLessThan(100);
+  });
+
+  it('wins at the end room with key and strong prompt', () => {
+    const s = startGame(5, 9, 9);
+    const end = s.maze.end;
+    const teleported = { ...s, pos: { ...end }, inventory: ['key'] };
+    const r = runTurn(teleported, 'I carefully unlock the locked exit door with the key, checking the corridor and stepping through safely');
+    expect(r.state.status).toBe('won');
+    expect(r.state.score).toBeGreaterThan(0);
+  });
+
+  it('loses when HP reaches zero', () => {
+    const s = startGame(11, 9, 9);
+    const hazard = s.features.find(f => f.type === 'hazard');
+    if (!hazard) return;
+    let st = { ...s, pos: { x: hazard.x, y: hazard.y }, hp: 10 };
+    // hazard room is taken after first hit? hazards are not taken, so repeated weak turns drain HP
+    const r = runTurn(st, 'go');
+    expect(r.state.hp).toBeLessThanOrEqual(0);
+    expect(r.state.status).toBe('lost');
+  });
+
+  it('is a no-op once the game is over', () => {
+    const s = startGame(5, 9, 9);
+    const over = { ...s, status: 'won' as const };
+    const r = runTurn(over, 'I move', 'e');
+    expect(r.state.status).toBe('won');
+    expect(r.state.turn).toBe(s.turn);
+  });
+});
+
+describe('save/load', () => {
+  it('round-trips game state', () => {
+    const s = startGame(9, 9, 9, 'hard');
+    const r = runTurn(s, 'I move carefully toward the exit', 'e');
+    const json = saveGame(r.state);
+    const loaded = loadGame(json);
+    expect(loaded.pos).toEqual(r.state.pos);
+    expect(loaded.hp).toBe(r.state.hp);
+    expect(loaded.inventory).toEqual(r.state.inventory);
+    expect(loaded.score).toBe(r.state.score);
+    expect(loaded.difficulty).toBe('hard');
+    expect(loaded.maze.width).toBe(9);
+  });
+});
+
+describe('roomDescription', () => {
+  it('describes the current room', () => {
+    const s = startGame(3, 9, 9);
+    expect(roomDescription(s)).toContain('Room at');
+  });
+});
