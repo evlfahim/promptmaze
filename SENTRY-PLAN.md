@@ -27,7 +27,7 @@ TypeScript + Vite + Vitest, plain web UI, no paid APIs
 Keep src/core UI-free (maze, prompt scorer, game loop, save/load); wrap as a plugin by importing the core and exposing runTurn/scorePrompt/save/load behind a small adapter, leaving the browser UI replaceable.
 
 ## Steps
-- [ ] 1. Scaffold with npm create vite@latest . -- --template vanilla-ts && npm install && npm install -D vitest && npm test
+- [x] 1. Scaffold with npm create vite@latest . -- --template vanilla-ts && npm install && npm install -D vitest && npm test
 - [ ] 2. Add src/core/maze.ts with iterative DFS generation and write Vitest tests for connectivity and a solvable path
 - [ ] 3. Add src/core/prompt.ts with a local prompt scorer for specificity, context, action verbs and safety, plus unit tests
 - [ ] 4. Add src/core/game.ts turn loop for rooms, inventory, hazards, keys and win/lose, plus unit tests
