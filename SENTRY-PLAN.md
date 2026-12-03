@@ -37,3 +37,7 @@ Keep src/core UI-free (maze, prompt scorer, game loop, save/load); wrap as a plu
 - [x] 8. Add keyboard/mouse/touch controls and accessibility-friendly log; verify with npm run build
 - [x] 9. Add a demo script and run npm run dev smoke check
 - [x] 10. Write README.md with how to run it, how to test it, and how to wrap src/core as a plugin
+- [ ] 11. Validate loaded save shape and fall back cleanly on corrupt saves
+- [ ] 12. Place the guaranteed key on the solution path, not just any non-start/end cell
+- [ ] 13. Resolve stopword/action-verb overlap for verbs like 'take' and 'go'
+- [ ] 14. Remove dead code and document/bypass the Vite dev-lock port error
