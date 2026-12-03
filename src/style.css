@@ -62,3 +62,14 @@ h2 { font-size: 16px; margin: 0 0 8px; color: var(--text); }
 .new-game { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
 .new-game label { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted, #9aa); }
 .new-game input, .new-game select { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 13px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.log { max-height: 220px; }
+.log li { border-radius: 6px; }
+.log li:last-child { background: var(--accent-dim); }
+.dirs button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.maze-panel svg { touch-action: none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
