@@ -1,2 +1,4 @@
 - 2026-12-03 11:02 Step 1 done: Scaffolded Vite + TypeScript (vanilla-ts) into the project root via a temp subfolder, restored the original .gitignore (scaffold had overwritten it), renamed package to promptmaze@0.1.0, added vitest and a test script. npm install, npm test (1 passing smoke test, then removed), and npm run build all pass.
 - 2026-12-03 11:10 Step 2 done: src/core/maze.ts (iterative DFS, seeded mulberry32, neighbors, BFS findPath, isConnected) + 8 Vitest tests; npm test passes.
+- 2026-12-03 11:03 Step 2 done: Added src/core/maze.ts with seeded iterative DFS maze generation (mulberry32 PRNG), neighbors, BFS findPath and isConnected. 8 Vitest tests cover dimensions, determinism, connectivity, solvable path and validation; npm test passes.
+- 2026-12-03 11:20 Step 3 done: src/core/prompt.ts local prompt scorer (specificity, context, action verbs, safety) + 7 Vitest tests; npm test passes (15 total).
